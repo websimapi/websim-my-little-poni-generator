@@ -1,6 +1,6 @@
 <html>
 <head>
-    <title>My Little Poni Generator</title>
+    <title>My Little Poni Generator & Scenes</title>
     <style>
         body {
             font-family: sans-serif;
@@ -19,12 +19,12 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            max-width: 600px;
+            max-width: 700px;
             width: 100%;
         }
         h1 {
             color: #8e44ad;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
         }
         .section {
             margin-bottom: 20px;
@@ -77,6 +77,7 @@
             border-radius: 5px;
             cursor: pointer;
             margin-top: 20px;
+            margin-bottom: 30px;
             transition: background-color 0.3s ease;
         }
         #generate-btn:hover {
@@ -89,6 +90,7 @@
         #poni-display {
             margin-top: 30px;
             text-align: center;
+            margin-bottom: 30px;
         }
         #poni-image {
             max-width: 100%;
@@ -116,28 +118,82 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #history-list li:hover {
+            background-color: #dcbde8;
+        }
+        #history-list li.selected-for-scene {
+            outline: 3px solid #8e44ad;
+            background-color: #d8bfd8;
         }
         #history-list li img {
             width: 50px;
             height: 50px;
             border-radius: 5px;
             object-fit: cover;
+            pointer-events: none;
         }
         #history-list li span {
             flex-grow: 1;
+            pointer-events: none;
         }
-         #history-list li button {
+        #history-list li button {
             background-color: #c0392b;
             color: white;
             border: none;
             padding: 5px 8px;
             border-radius: 3px;
             cursor: pointer;
+            z-index: 1;
+            position: relative;
         }
         #history-list li button:hover {
             background-color: #a93226;
         }
-
+        #scene-creator {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #d8bfd8;
+            width: 100%;
+            text-align: center;
+        }
+        #scene-options {
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+        #scene-options .option-btn {
+            font-size: 1.8em;
+        }
+        #scene-display-area {
+            margin-top: 20px;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #eee;
+            border: 3px solid #9b59b6;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+        }
+        #scene-display-area .movable-poni {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            transition: top 0.5s ease-out, left 0.5s ease-out;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            filter: drop-shadow(2px 4px 6px black);
+        }
+        #scene-loading {
+            margin-top: 15px;
+            font-style: italic;
+            color: #9b59b6;
+        }
     </style>
 </head>
 <body>
@@ -145,34 +201,43 @@
         <h1>My Little Poni Generator</h1>
 
         <div class="section">
-            <h2>Choose a Body Color</h2>
-            <div id="color-options" class="options">
-                <!-- Color buttons will be added here by JS -->
+            <h2>1. Create Your Poni</h2>
+            <div class="section">
+                <h3>Choose a Body Color</h3>
+                <div id="color-options" class="options">
+                </div>
             </div>
+            <div class="section">
+                <h3>Choose a Cutie Mark Emoji</h3>
+                <div id="emoji-options" class="options">
+                </div>
+            </div>
+            <button id="generate-btn" disabled>Generate Poni!</button>
         </div>
 
-        <div class="section">
-            <h2>Choose a Cutie Mark Emoji</h2>
-            <div id="emoji-options" class="options">
-                <!-- Emoji buttons will be added here by JS -->
-            </div>
-        </div>
-
-        <button id="generate-btn" disabled>Generate Poni!</button>
         <div id="loading" style="display: none;">Generating your Poni... please wait...</div>
 
         <div id="poni-display" style="display: none;">
-            <h2>Your Poni!</h2>
+            <h2>Your New Poni!</h2>
             <p><strong>Color:</strong> <span id="poni-color-text"></span></p>
             <p><strong>Cutie Mark:</strong> <span id="poni-emoji-text"></span></p>
             <img id="poni-image" src="" alt="Generated Poni Image">
         </div>
 
-         <div class="section">
-            <h2>Poni History</h2>
+        <div class="section">
+            <h2>2. Poni History (Select one for a scene)</h2>
             <ul id="history-list">
-                <!-- History items will be added here by JS -->
             </ul>
+        </div>
+
+        <div id="scene-creator" class="section" style="display: none;">
+            <h2>3. Choose a Scene Background</h2>
+            <p>Selected Poni: <span id="selected-poni-info">None</span></p>
+            <div id="scene-options" class="options">
+            </div>
+            <div id="scene-loading" style="display: none;">Generating scene background...</div>
+            <div id="scene-display-area" style="display: none;">
+            </div>
         </div>
     </div>
 
