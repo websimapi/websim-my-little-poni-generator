@@ -13,6 +13,22 @@ const historyList = document.getElementById('history-list');
 const colors = ['#FFC0CB', '#ADD8E6', '#90EE90', '#FFFFE0', '#DDA0DD', '#FFB6C1', '#E6E6FA', '#F5DEB3']; // Pastel colors
 const emojis = ['⭐', '💖', '🌈', '🎵', '🍎', '💎', '🎈', '🦋', '☀️', '🌙', '🌸', '🧁'];
 
+// Add a mapping for emojis to text descriptions for the LLM prompt
+const emojiToTextMap = {
+    '⭐': 'star',
+    '💖': 'sparkling heart',
+    '🌈': 'rainbow',
+    '🎵': 'musical note',
+    '🍎': 'apple',
+    '💎': 'diamond',
+    '🎈': 'balloon',
+    '🦋': 'butterfly',
+    '☀️': 'sun',
+    '🌙': 'crescent moon',
+    '🌸': 'cherry blossom',
+    '🧁': 'cupcake'
+};
+
 let selectedColor = null;
 let selectedEmoji = null;
 let poniHistory = JSON.parse(localStorage.getItem('poniHistory')) || [];
@@ -70,7 +86,11 @@ async function generatePoni() {
     loadingDiv.style.display = 'block';
     poniDisplayDiv.style.display = 'none';
 
-    const prompt = `Generate an image of a cute "My Little Pony" style cartoon pony. The pony should have a ${selectedColor} colored body. Its cutie mark should prominently feature the ${selectedEmoji} emoji symbol on its flank. Simple, clean art style.`;
+    // Get the text description for the selected emoji
+    const emojiDescription = emojiToTextMap[selectedEmoji] || selectedEmoji; // Fallback to emoji itself if not found
+
+    // Updated prompt to use the text description of the emoji for clarity
+    const prompt = `Generate an image of a cute "My Little Pony" style cartoon pony. The pony should have a ${selectedColor} colored body. Its cutie mark should prominently feature a ${emojiDescription} symbol on its flank. Simple, clean art style, white background.`;
 
     try {
         console.log("Generating image with prompt:", prompt);
@@ -81,14 +101,14 @@ async function generatePoni() {
              const newPoni = {
                 id: Date.now(), // Simple unique ID
                 color: selectedColor,
-                emoji: selectedEmoji,
+                emoji: selectedEmoji, // Store the actual emoji character
                 imageUrl: result.url,
-                prompt: prompt
+                prompt: prompt // Store the prompt used
             };
 
             poniImage.src = newPoni.imageUrl;
             poniColorText.textContent = newPoni.color;
-            poniEmojiText.textContent = newPoni.emoji;
+            poniEmojiText.textContent = newPoni.emoji; // Display the actual emoji
             poniDisplayDiv.style.display = 'block';
 
             // Add to history and save
@@ -115,7 +135,6 @@ async function generatePoni() {
 
 generateBtn.addEventListener('click', generatePoni);
 
-
 // --- History Management ---
 
 function saveHistory() {
@@ -133,7 +152,6 @@ function deletePoniFromHistory(id) {
     }
 }
 
-
 function renderHistory() {
     historyList.innerHTML = ''; // Clear current list
     poniHistory.forEach(poni => {
@@ -150,12 +168,10 @@ function renderHistory() {
         span.addEventListener('click', () => displayPoniFromHistory(poni)); // Click to view
         span.style.cursor = 'pointer';
 
-
         const deleteBtn = document.createElement('button');
         deleteBtn.textContent = 'X';
         deleteBtn.title = 'Delete this Poni';
         deleteBtn.addEventListener('click', () => deletePoniFromHistory(poni.id));
-
 
         li.appendChild(img);
         li.appendChild(span);
@@ -173,7 +189,5 @@ function displayPoniFromHistory(poni) {
     poniDisplayDiv.scrollIntoView({ behavior: 'smooth' });
 }
 
-
 // --- Initial Load ---
 renderHistory(); // Load history on page load
-
