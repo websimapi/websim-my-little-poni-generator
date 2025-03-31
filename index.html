@@ -1,0 +1,189 @@
+<html>
+<head>
+    <title>My Little Poni Generator</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0e4f7;
+            color: #4a235a;
+            padding: 20px;
+        }
+        #container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            color: #8e44ad;
+            margin-bottom: 20px;
+        }
+        .section {
+            margin-bottom: 20px;
+            width: 100%;
+            text-align: center;
+        }
+        h2 {
+            color: #9b59b6;
+            border-bottom: 2px solid #d8bfd8;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+        .option-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s ease;
+        }
+        .option-btn:hover {
+            transform: scale(1.1);
+        }
+        .option-btn.selected {
+            border: 3px solid #8e44ad;
+            box-shadow: 0 0 5px #8e44ad;
+        }
+        .color-btn {
+            width: 40px;
+            height: 40px;
+        }
+        .emoji-btn {
+            font-size: 1.5em;
+            background: none;
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+        }
+        #generate-btn {
+            background-color: #8e44ad;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+        #generate-btn:hover {
+            background-color: #7d3c98;
+        }
+        #generate-btn:disabled {
+            background-color: #c8a2c8;
+            cursor: not-allowed;
+        }
+        #poni-display {
+            margin-top: 30px;
+            text-align: center;
+        }
+        #poni-image {
+            max-width: 100%;
+            height: auto;
+            border: 5px solid #d8bfd8;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        #loading {
+            margin-top: 20px;
+            font-style: italic;
+            color: #9b59b6;
+        }
+        #history-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            width: 100%;
+        }
+        #history-list li {
+            background-color: #e8daef;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #history-list li img {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+        #history-list li span {
+            flex-grow: 1;
+        }
+         #history-list li button {
+            background-color: #c0392b;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        #history-list li button:hover {
+            background-color: #a93226;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="container">
+        <h1>My Little Poni Generator</h1>
+
+        <div class="section">
+            <h2>Choose a Body Color</h2>
+            <div id="color-options" class="options">
+                <!-- Color buttons will be added here by JS -->
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Choose a Cutie Mark Emoji</h2>
+            <div id="emoji-options" class="options">
+                <!-- Emoji buttons will be added here by JS -->
+            </div>
+        </div>
+
+        <button id="generate-btn" disabled>Generate Poni!</button>
+        <div id="loading" style="display: none;">Generating your Poni... please wait...</div>
+
+        <div id="poni-display" style="display: none;">
+            <h2>Your Poni!</h2>
+            <p><strong>Color:</strong> <span id="poni-color-text"></span></p>
+            <p><strong>Cutie Mark:</strong> <span id="poni-emoji-text"></span></p>
+            <img id="poni-image" src="" alt="Generated Poni Image">
+        </div>
+
+         <div class="section">
+            <h2>Poni History</h2>
+            <ul id="history-list">
+                <!-- History items will be added here by JS -->
+            </ul>
+        </div>
+    </div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/generative-ai": "https://esm.run/@google/generative-ai"
+        }
+      }
+    </script>
+    <script type="module" src="script.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
