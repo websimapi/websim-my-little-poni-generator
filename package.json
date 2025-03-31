@@ -1,6 +1,10 @@
+<file-path>package.json</file-path>
+<file-changes>
+```json
 {
   "dependencies": {
     "@google/generative-ai": "^0.15.0"
   }
 }
+
 
