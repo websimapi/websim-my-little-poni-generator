@@ -115,8 +115,6 @@ function checkSelections() {
 // --- Poni Generation ---
 
 async function generatePoni() {
-    // ... existing generatePoni function ...
-    // Ensure the new poni is also rendered in history correctly
     if (!selectedColor || !selectedEmoji) return;
 
     generateBtn.disabled = true;
@@ -124,7 +122,8 @@ async function generatePoni() {
     poniDisplayDiv.style.display = 'none'; // Hide display of newly generated poni temporarily
 
     const emojiDescription = emojiToTextMap[selectedEmoji] || selectedEmoji;
-    const prompt = `Generate an image of a cute "My Little Pony" style cartoon pony. The pony should have a ${selectedColor} colored body. Its cutie mark should prominently feature a ${emojiDescription} symbol on its flank. Simple, clean art style, white background.`;
+    // **** MODIFIED PROMPT: Explicitly ask for white background ****
+    const prompt = `Generate an image of a cute "My Little Pony" style cartoon pony. The pony should have a ${selectedColor} colored body. Its cutie mark should prominently feature a ${emojiDescription} symbol on its flank. Simple, clean art style, **solid white background**.`;
 
     try {
         console.log("Generating image with prompt:", prompt);
@@ -136,11 +135,11 @@ async function generatePoni() {
                 id: Date.now(),
                 color: selectedColor,
                 emoji: selectedEmoji,
-                imageUrl: result.url,
+                imageUrl: result.url, // Store the original URL
                 prompt: prompt
             };
 
-            // Display the newly generated poni temporarily
+            // Display the newly generated poni temporarily (using original URL)
             poniImage.src = newPoni.imageUrl;
             poniColorText.textContent = newPoni.color;
             poniEmojiText.textContent = newPoni.emoji;
@@ -331,7 +330,8 @@ async function generateScene() {
             sceneDisplayArea.style.display = 'block'; // Show the area now
 
             // Add the selected Poni to the scene
-            addPoniToScene(selectedPoniForScene.imageUrl);
+            // **** Pass the Poni object, not just the URL ****
+            await addPoniToScene(selectedPoniForScene);
 
             // Scroll to the scene
             sceneDisplayArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -349,15 +349,67 @@ async function generateScene() {
     }
 }
 
+
+// Helper function to remove white background using canvas
+async function removeWhiteBackground(imageUrl) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        // IMPORTANT: Set crossOrigin to anonymous to avoid canvas taint issues when loading external images
+        img.crossOrigin = "Anonymous";
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true }); // Optimization hint
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            ctx.drawImage(img, 0, 0);
+
+            try {
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                const tolerance = 30; // How close to white (255, 255, 255) a pixel needs to be
+
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+                    // Check if the pixel is close to white
+                    if (r > 255 - tolerance && g > 255 - tolerance && b > 255 - tolerance) {
+                        // Make it transparent
+                        data[i + 3] = 0;
+                    }
+                }
+                ctx.putImageData(imageData, 0, 0);
+                resolve(canvas.toDataURL()); // Get image data as base64 PNG
+            } catch (error) {
+                 // Catch potential security errors (though crossOrigin should help)
+                console.error("Canvas background removal failed:", error);
+                // Fallback: return original URL if processing fails
+                resolve(imageUrl);
+            }
+        };
+        img.onerror = (error) => {
+            console.error("Error loading image for background removal:", error);
+            // Fallback: return original URL on load error
+            resolve(imageUrl);
+        };
+        img.src = imageUrl;
+    });
+}
+
+
 // --- New Poni in Scene Logic ---
-function addPoniToScene(poniImageUrl) {
+// **** Modified to accept poni object and perform background removal ****
+async function addPoniToScene(poniData) {
     if (currentMovablePoni) {
         currentMovablePoni.remove(); // Remove existing if any
     }
 
+    // Process the image to remove background
+    const transparentPoniUrl = await removeWhiteBackground(poniData.imageUrl);
+
     currentMovablePoni = document.createElement('img');
-    currentMovablePoni.src = poniImageUrl;
-    currentMovablePoni.alt = "Movable Poni";
+    currentMovablePoni.src = transparentPoniUrl; // Use the processed image URL
+    currentMovablePoni.alt = `Movable ${poniData.color} Poni with ${poniData.emoji}`;
     currentMovablePoni.classList.add('movable-poni');
 
     // Initial position (e.g., center)
